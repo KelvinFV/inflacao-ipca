@@ -1,0 +1,62 @@
+{
+  "name": "IPCA",
+  "dataColors": [
+    "#0b4f8a",
+    "#ee9e10",
+    "#af5f9e",
+    "#bfa1e5",
+    "#971d08",
+    "#2eb88f",
+    "#997c30",
+    "#2d8afc",
+    "#7334cf"
+  ],
+  "good": "#2eb88f",
+  "neutral": "#997c30",
+  "bad": "#971d08",
+  "maximum": "#0b4f8a",
+  "center": "#e6e6e6",
+  "minimum": "#971d08",
+  "null": "#bfbfbf",
+  "background": "#FFFFFF",
+  "foreground": "#252423",
+  "foregroundNeutralSecondary": "#605E5C",
+  "backgroundLight": "#F3F5F7",
+  "backgroundNeutral": "#D5DAE0",
+  "tableAccent": "#0b4f8a",
+  "hyperlink": "#0b4f8a",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 32,
+      "color": "#0b4f8a"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#252423"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#252423"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#252423"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "*": [
+          {
+            "fontFamily": "Segoe UI",
+            "wordWrap": true
+          }
+        ]
+      }
+    }
+  }
+}
