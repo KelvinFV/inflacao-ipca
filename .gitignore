@@ -1,0 +1,17 @@
+# Dados brutos: grandes e reproduzíveis com "python -m ipca extrair"
+data/bruto/
+
+# Ambiente e caches do Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Arquivos temporários da troca atômica
+*.tmp
+data/bi/.tmp/
+
+# Power BI: configurações locais e cache
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
