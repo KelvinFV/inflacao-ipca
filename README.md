@@ -130,10 +130,33 @@ não falta nenhuma. A variação em 12 meses também não existe de janeiro a no
 
 ## Power BI
 
-**Em construção.** O tema está em [`powerbi/tema-ipca.json`](powerbi/tema-ipca.json).
+O painel está em `powerbi/`, no formato de projeto (`.pbip`): modelo e páginas são arquivos de
+texto, e cada mudança aparece no histórico do Git.
 
-O Power BI distribui as cores do tema na ordem em que as categorias aparecem no visual. Para manter
-uma cor fixa por grupo, defina a cor de cada um na formatação do visual:
+| Página | O que mostra |
+|---|---|
+| Visão geral | IPCA no mês, no ano e em 12 meses, Selic e impacto de cada grupo |
+| Categorias e regiões | Hierarquia de grupo a subitem, maiores impactos e IPCA por localidade |
+| Focus e juros | IPCA contra a expectativa do Focus, surpresa do mês e juro real |
+
+Para abrir:
+
+1. Abra `powerbi/inflacao-ipca.pbip` no Power BI Desktop.
+2. Em **Transformar dados > Editar parâmetros**, ajuste `PastaDados` para o caminho completo de
+   `data\bi` no seu computador.
+3. Clique em **Atualizar**. Os dados não vão junto com o projeto, só a estrutura.
+
+O modelo tem um calendário, cinco relacionamentos e 15 medidas. Os valores delas foram comparados
+com cálculos feitos à parte no DuckDB, por mês, grupo, localidade e subitem.
+
+- As medidas mostram o **último mês do período filtrado**, menos `IPCA acumulado no período` e
+  `Erro médio do Focus`, que usam o período todo. Sem filtro de local, valem para o Brasil.
+- `Peso` e `Impacto no mês` escolhem um só nível da hierarquia, para não contar em dobro.
+- Use a coluna `categoria`, e não `nome`: cinco subitens, como cerveja e sorvete, existem dentro e
+  fora do domicílio com o mesmo nome.
+- O juro real é a Selic meta descontada do IPCA dos 12 meses anteriores, uma aproximação.
+
+O tema está em [`powerbi/tema-ipca.json`](powerbi/tema-ipca.json), com uma cor fixa por grupo:
 
 | Grupo | Cor |
 |---|---|
