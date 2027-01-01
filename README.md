@@ -4,6 +4,8 @@ Projeto de portfólio que baixa o IPCA aberto por categoria e localidade (IBGE),
 expectativas do Focus (Banco Central), confere os números e gera um modelo estrela em Parquet
 para um painel no Power BI Desktop.
 
+![Página Visão geral do painel, com cinco cartões e quatro gráficos](docs/imagens/visao-geral.png)
+
 ## Fontes
 
 Dados extraídos em **31/12/2026**, cobrindo de janeiro de 2020 a novembro de 2026.
@@ -133,20 +135,52 @@ não falta nenhuma. A variação em 12 meses também não existe de janeiro a no
 O painel está em `powerbi/`, no formato de projeto (`.pbip`): modelo e páginas são arquivos de
 texto, e cada mudança aparece no histórico do Git.
 
-| Página | O que mostra |
-|---|---|
-| Visão geral | IPCA no mês, no ano e em 12 meses, Selic e impacto de cada grupo |
-| Categorias e regiões | Hierarquia de grupo a subitem, maiores impactos e IPCA por localidade |
-| Focus e juros | IPCA contra a expectativa do Focus, surpresa do mês e juro real |
+### Páginas
 
-Para abrir:
+**Visão geral**, no topo deste README: IPCA no mês, no ano e em 12 meses, Selic e impacto de cada
+grupo.
+
+**Categorias e regiões**: hierarquia de grupo a subitem, maiores impactos e IPCA por localidade.
+
+![Página Categorias e regiões, com tabela por grupo, dez maiores impactos e IPCA por local](docs/imagens/categorias-regioes.png)
+
+**Focus e juros**: IPCA contra a expectativa do Focus, surpresa do mês e juro real.
+
+![Página Focus e juros, com IPCA e expectativa, surpresa do mês e juro real](docs/imagens/focus-juros.png)
+
+### Como abrir
 
 1. Abra `powerbi/inflacao-ipca.pbip` no Power BI Desktop.
 2. Em **Transformar dados > Editar parâmetros**, ajuste `PastaDados` para o caminho completo de
    `data\bi` no seu computador.
 3. Clique em **Atualizar**. Os dados não vão junto com o projeto, só a estrutura.
 
-O modelo tem um calendário, cinco relacionamentos e 15 medidas. Os valores delas foram comparados
+### Construção do modelo
+
+Os cinco Parquet de `data/bi/` viram cinco tabelas. No Power BI entram mais duas: o calendário e
+uma tabela que só guarda as medidas.
+
+![Diagrama do modelo: três dimensões ligadas às tabelas de fatos](docs/imagens/modelo.png)
+
+Os cinco relacionamentos são de um para muitos, da dimensão para a fato. O olho riscado marca o que
+fica oculto para quem monta gráficos.
+
+**`fato_ipca`**: uma linha por mês, local e categoria, só com códigos e números.
+
+![Linhas da fato_ipca com códigos, variações e peso](docs/imagens/fato-ipca.png)
+
+**`dim_categoria`**: dá nome aos códigos e guarda a hierarquia. A coluna `categoria` foi criada no
+Power BI para diferenciar subitens com o mesmo nome.
+
+![Linhas da dim_categoria com grupo, subgrupo, item e subitem](docs/imagens/dim-categoria.png)
+
+**`dim_calendario`**: criada em DAX, um dia por linha, do primeiro ao último ano dos dados.
+
+![Fórmula DAX da dim_calendario e as primeiras linhas](docs/imagens/dim-calendario.png)
+
+### Medidas
+
+O modelo tem 15 medidas. Os valores delas foram comparados
 com cálculos feitos à parte no DuckDB, por mês, grupo, localidade e subitem.
 
 - As medidas mostram o **último mês do período filtrado**, menos `IPCA acumulado no período` e
@@ -155,6 +189,8 @@ com cálculos feitos à parte no DuckDB, por mês, grupo, localidade e subitem.
 - Use a coluna `categoria`, e não `nome`: cinco subitens, como cerveja e sorvete, existem dentro e
   fora do domicílio com o mesmo nome.
 - O juro real é a Selic meta descontada do IPCA dos 12 meses anteriores, uma aproximação.
+
+### Cores
 
 O tema está em [`powerbi/tema-ipca.json`](powerbi/tema-ipca.json), com uma cor fixa por grupo:
 
