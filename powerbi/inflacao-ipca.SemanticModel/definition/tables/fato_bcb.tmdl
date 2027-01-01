@@ -1,0 +1,33 @@
+/// IPCA (SGS 433) e Selic meta no último dia do mês (SGS 432).
+table fato_bcb
+	lineageTag: 0f7da0b9-3a22-4b33-9e00-ac70d89d3420
+
+	column mes
+		dataType: dateTime
+		isHidden
+		lineageTag: 6023fac2-71f7-4c6e-a109-c507d9b58323
+		summarizeBy: none
+		sourceColumn: mes
+
+	column ipca_sgs
+		dataType: decimal
+		isHidden
+		lineageTag: 0bdb3e84-addc-40dc-a261-b8e55797f56f
+		summarizeBy: none
+		sourceColumn: ipca_sgs
+
+	column selic_meta
+		dataType: decimal
+		isHidden
+		lineageTag: 5c94840d-9034-43d4-a651-58d524b7d063
+		summarizeBy: none
+		sourceColumn: selic_meta
+
+	partition fato_bcb = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\fato_bcb.parquet"))
+				in
+				    Fonte
+

@@ -1,0 +1,61 @@
+/// Variações e peso do IPCA por mês, local e categoria. Todos os níveis estão juntos: filtre um nível antes de somar.
+table fato_ipca
+	lineageTag: 15c2d238-d1cc-4da1-868c-4633256b9aea
+
+	column mes
+		dataType: dateTime
+		isHidden
+		lineageTag: f30d7514-ee26-4277-b64d-119373184e17
+		summarizeBy: none
+		sourceColumn: mes
+
+	column id_local
+		dataType: int64
+		isHidden
+		lineageTag: 0e3ddb5b-12ab-4302-bd4b-3c95d7aceb82
+		summarizeBy: none
+		sourceColumn: id_local
+
+	column id_categoria
+		dataType: int64
+		isHidden
+		lineageTag: 17cb4ef9-98c5-42cd-8b64-a188e429874c
+		summarizeBy: none
+		sourceColumn: id_categoria
+
+	column variacao_mensal
+		dataType: decimal
+		isHidden
+		lineageTag: d325a1c4-20a3-40d4-af31-3932d6ba3764
+		summarizeBy: none
+		sourceColumn: variacao_mensal
+
+	column variacao_ano
+		dataType: decimal
+		isHidden
+		lineageTag: 18980b12-b7d3-4543-ba0f-818d2dd30022
+		summarizeBy: none
+		sourceColumn: variacao_ano
+
+	column variacao_12m
+		dataType: decimal
+		isHidden
+		lineageTag: 8dba1bba-e2ef-4ff1-9bf1-e0e79797862c
+		summarizeBy: none
+		sourceColumn: variacao_12m
+
+	column peso
+		dataType: decimal
+		isHidden
+		lineageTag: 83dc77a3-1a39-4cef-b15d-931c2aca8b94
+		summarizeBy: none
+		sourceColumn: peso
+
+	partition fato_ipca = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\fato_ipca.parquet"))
+				in
+				    Fonte
+

@@ -1,0 +1,267 @@
+/// Só guarda as medidas.
+table Medidas
+	lineageTag: e760476f-f2ed-4031-b1f8-5957e34489ae
+
+	/// Variação mensal do índice geral no último mês do período. Sem filtro de local, usa o Brasil.
+	measure 'IPCA no mês' =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			RETURN
+			    CALCULATE (
+			        MAX ( fato_ipca[variacao_mensal] ),
+			        REMOVEFILTERS ( dim_categoria ),
+			        dim_categoria[nivel] = "indice_geral",
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc,
+			        fato_ipca[mes] = UltimoMes
+			    )
+		formatString: 0.00"%"
+		displayFolder: 1. Inflação
+		lineageTag: 2659d4d0-b599-401b-8e8a-06bfc7702230
+
+	/// Variação acumulada no ano do índice geral, publicada pelo IBGE.
+	measure 'IPCA no ano' =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			RETURN
+			    CALCULATE (
+			        MAX ( fato_ipca[variacao_ano] ),
+			        REMOVEFILTERS ( dim_categoria ),
+			        dim_categoria[nivel] = "indice_geral",
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc,
+			        fato_ipca[mes] = UltimoMes
+			    )
+		formatString: 0.00"%"
+		displayFolder: 1. Inflação
+		lineageTag: 5d613727-5e41-4fac-878b-20e97dad1ba1
+
+	/// Variação acumulada em 12 meses do índice geral, publicada pelo IBGE. Começa em dez/2020.
+	measure 'IPCA em 12 meses' =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			RETURN
+			    CALCULATE (
+			        MAX ( fato_ipca[variacao_12m] ),
+			        REMOVEFILTERS ( dim_categoria ),
+			        dim_categoria[nivel] = "indice_geral",
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc,
+			        fato_ipca[mes] = UltimoMes
+			    )
+		formatString: 0.00"%"
+		displayFolder: 1. Inflação
+		lineageTag: a678bb60-e361-4651-af17-2a838d13bf28
+
+	/// Variações mensais compostas (não somadas) em todo o período filtrado.
+	measure 'IPCA acumulado no período' =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			RETURN
+			    CALCULATE (
+			        ( PRODUCTX ( fato_ipca, 1 + fato_ipca[variacao_mensal] / 100 ) - 1 ) * 100,
+			        REMOVEFILTERS ( dim_categoria ),
+			        dim_categoria[nivel] = "indice_geral",
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc
+			    )
+		formatString: 0.00"%"
+		displayFolder: 1. Inflação
+		lineageTag: c7266a9e-6cf2-446a-aef2-5ef36fb68333
+
+	/// Variação mensal da categoria selecionada, no último mês do período.
+	measure 'Variação da categoria no mês' =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			VAR Nivel =
+			    SWITCH (
+			        TRUE (),
+			        ISFILTERED ( dim_categoria[categoria] ) || ISFILTERED ( dim_categoria[nome] ) || ISFILTERED ( dim_categoria[codigo_ibge] ) || ISFILTERED ( dim_categoria[nivel] ), SELECTEDVALUE ( dim_categoria[nivel] ),
+			        ISFILTERED ( dim_categoria[subitem] ), "subitem",
+			        ISFILTERED ( dim_categoria[item] ), "item",
+			        ISFILTERED ( dim_categoria[subgrupo] ), "subgrupo",
+			        ISFILTERED ( dim_categoria[grupo] ), "grupo",
+			        "indice_geral"
+			    )
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			RETURN
+			    CALCULATE (
+			        IF ( HASONEVALUE ( fato_ipca[id_categoria] ), MAX ( fato_ipca[variacao_mensal] ) ),
+			        KEEPFILTERS ( dim_categoria[nivel] = Nivel ),
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc,
+			        fato_ipca[mes] = UltimoMes
+			    )
+		formatString: 0.00"%"
+		displayFolder: 2. Categorias
+		lineageTag: b672daec-3116-45b8-b795-ea65add5f9ba
+
+	/// Variação em 12 meses da categoria selecionada, no último mês do período.
+	measure 'Variação da categoria em 12 meses' =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			VAR Nivel =
+			    SWITCH (
+			        TRUE (),
+			        ISFILTERED ( dim_categoria[categoria] ) || ISFILTERED ( dim_categoria[nome] ) || ISFILTERED ( dim_categoria[codigo_ibge] ) || ISFILTERED ( dim_categoria[nivel] ), SELECTEDVALUE ( dim_categoria[nivel] ),
+			        ISFILTERED ( dim_categoria[subitem] ), "subitem",
+			        ISFILTERED ( dim_categoria[item] ), "item",
+			        ISFILTERED ( dim_categoria[subgrupo] ), "subgrupo",
+			        ISFILTERED ( dim_categoria[grupo] ), "grupo",
+			        "indice_geral"
+			    )
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			RETURN
+			    CALCULATE (
+			        IF ( HASONEVALUE ( fato_ipca[id_categoria] ), MAX ( fato_ipca[variacao_12m] ) ),
+			        KEEPFILTERS ( dim_categoria[nivel] = Nivel ),
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc,
+			        fato_ipca[mes] = UltimoMes
+			    )
+		formatString: 0.00"%"
+		displayFolder: 2. Categorias
+		lineageTag: 7e743e8a-b8a1-496d-b6e2-e438c8f42522
+
+	/// Peso da categoria no índice, no último mês do período. Soma só um nível por vez.
+	measure Peso =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			VAR Nivel =
+			    SWITCH (
+			        TRUE (),
+			        ISFILTERED ( dim_categoria[categoria] ) || ISFILTERED ( dim_categoria[nome] ) || ISFILTERED ( dim_categoria[codigo_ibge] ) || ISFILTERED ( dim_categoria[nivel] ), SELECTEDVALUE ( dim_categoria[nivel] ),
+			        ISFILTERED ( dim_categoria[subitem] ), "subitem",
+			        ISFILTERED ( dim_categoria[item] ), "item",
+			        ISFILTERED ( dim_categoria[subgrupo] ), "subgrupo",
+			        ISFILTERED ( dim_categoria[grupo] ), "grupo",
+			        "indice_geral"
+			    )
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			RETURN
+			    CALCULATE (
+			        SUM ( fato_ipca[peso] ),
+			        KEEPFILTERS ( dim_categoria[nivel] = Nivel ),
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc,
+			        fato_ipca[mes] = UltimoMes
+			    )
+		formatString: 0.00"%"
+		displayFolder: 2. Categorias
+		lineageTag: 7adaee83-c45d-4a18-a1cf-dd4129f4c8b2
+
+	/// Peso x variação / 100: quanto a categoria contribuiu para o índice, em pontos percentuais.
+	measure 'Impacto no mês' =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			VAR Nivel =
+			    SWITCH (
+			        TRUE (),
+			        ISFILTERED ( dim_categoria[categoria] ) || ISFILTERED ( dim_categoria[nome] ) || ISFILTERED ( dim_categoria[codigo_ibge] ) || ISFILTERED ( dim_categoria[nivel] ), SELECTEDVALUE ( dim_categoria[nivel] ),
+			        ISFILTERED ( dim_categoria[subitem] ), "subitem",
+			        ISFILTERED ( dim_categoria[item] ), "item",
+			        ISFILTERED ( dim_categoria[subgrupo] ), "subgrupo",
+			        ISFILTERED ( dim_categoria[grupo] ), "grupo",
+			        "indice_geral"
+			    )
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			RETURN
+			    CALCULATE (
+			        SUMX ( fato_ipca, fato_ipca[peso] * fato_ipca[variacao_mensal] / 100 ),
+			        KEEPFILTERS ( dim_categoria[nivel] = Nivel ),
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc,
+			        fato_ipca[mes] = UltimoMes
+			    )
+		formatString: 0.00" p.p."
+		displayFolder: 2. Categorias
+		lineageTag: 6b0ad4c2-6131-4108-9f3b-8c0ba3c5a0b2
+
+	/// Parcela dos subitens pesquisados que subiram de preço no último mês do período.
+	measure Difusão =
+			VAR BrasilId = CALCULATE ( MAX ( dim_local[id_local] ), REMOVEFILTERS ( dim_local ), dim_local[tipo] = "Brasil" )
+			VAR Loc = IF ( ISFILTERED ( dim_local ), SELECTEDVALUE ( dim_local[id_local] ), BrasilId )
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			VAR Base =
+			    CALCULATETABLE (
+			        fato_ipca,
+			        KEEPFILTERS ( dim_categoria[nivel] = "subitem" ),
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[id_local] = Loc,
+			        fato_ipca[mes] = UltimoMes,
+			        NOT ISBLANK ( fato_ipca[variacao_mensal] )
+			    )
+			RETURN
+			    DIVIDE ( COUNTROWS ( FILTER ( Base, fato_ipca[variacao_mensal] > 0 ) ), COUNTROWS ( Base ) ) * 100
+		formatString: 0.0"%"
+		displayFolder: 2. Categorias
+		lineageTag: 9be2a4d4-6d8d-4d15-9a38-e983eb650808
+
+	/// Mediana do Focus para o IPCA do mês, na última pesquisa antes da divulgação. Só Brasil.
+	measure 'Expectativa do Focus' =
+			VAR UltimoMes = MAX ( fato_focus[mes_referencia] )
+			RETURN CALCULATE ( MAX ( fato_focus[mediana] ), fato_focus[mes_referencia] = UltimoMes )
+		formatString: 0.00"%"
+		displayFolder: 3. Expectativas e juros
+		lineageTag: 2fa4628f-7b59-49cb-8330-0ef67f726a29
+
+	/// IPCA do Brasil menos a expectativa do Focus. Positivo: a inflação veio acima do esperado.
+	measure 'Surpresa do IPCA' =
+			VAR UltimoMes = CALCULATE ( MAX ( fato_bcb[mes] ), NOT ISBLANK ( fato_bcb[ipca_sgs] ) )
+			VAR Ipca = CALCULATE ( MAX ( fato_bcb[ipca_sgs] ), fato_bcb[mes] = UltimoMes )
+			VAR Focus = CALCULATE ( MAX ( fato_focus[mediana] ), fato_focus[mes_referencia] = UltimoMes )
+			RETURN IF ( NOT ISBLANK ( Ipca ) && NOT ISBLANK ( Focus ), Ipca - Focus )
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: 3. Expectativas e juros
+		lineageTag: 26d6fd8e-186b-4b98-bf8e-e248136b9400
+
+	/// Média das surpresas, sem sinal, nos meses do período.
+	measure 'Erro médio do Focus' = AVERAGEX ( VALUES ( dim_calendario[Ano-mês nº] ), ABS ( [Surpresa do IPCA] ) )
+		formatString: 0.00" p.p."
+		displayFolder: 3. Expectativas e juros
+		lineageTag: b397d0da-9e24-41e1-9d3e-6159305f71bd
+
+	/// Selic meta (% ao ano) vigente no último dia do último mês do período.
+	measure 'Selic meta' =
+			VAR UltimoMes = CALCULATE ( MAX ( fato_bcb[mes] ), NOT ISBLANK ( fato_bcb[selic_meta] ) )
+			RETURN CALCULATE ( MAX ( fato_bcb[selic_meta] ), fato_bcb[mes] = UltimoMes )
+		formatString: 0.00"%"
+		displayFolder: 3. Expectativas e juros
+		lineageTag: 76b22728-9daa-46a7-9a19-dc33f4513b7e
+
+	/// Selic meta descontada do IPCA dos últimos 12 meses do Brasil. É uma aproximação do juro real.
+	measure 'Juro real em 12 meses' =
+			VAR UltimoMes = MAX ( fato_ipca[mes] )
+			VAR Selic = CALCULATE ( MAX ( fato_bcb[selic_meta] ), fato_bcb[mes] = UltimoMes )
+			VAR Ipca =
+			    CALCULATE (
+			        MAX ( fato_ipca[variacao_12m] ),
+			        REMOVEFILTERS ( dim_categoria ),
+			        dim_categoria[nivel] = "indice_geral",
+			        REMOVEFILTERS ( dim_local ),
+			        dim_local[tipo] = "Brasil",
+			        fato_ipca[mes] = UltimoMes
+			    )
+			RETURN IF ( NOT ISBLANK ( Ipca ) && NOT ISBLANK ( Selic ), ( DIVIDE ( 1 + Selic / 100, 1 + Ipca / 100 ) - 1 ) * 100 )
+		formatString: 0.00"%"
+		displayFolder: 3. Expectativas e juros
+		lineageTag: 6564102d-0926-4888-9504-b85543427e0c
+
+	/// Último mês com IPCA no período, em texto.
+	measure 'Último mês do IPCA' = FORMAT ( MAX ( fato_ipca[mes] ), "mmmm \d\e yyyy", "pt-BR" )
+		displayFolder: 4. Apoio
+		lineageTag: 873f3488-f857-4927-80b4-2e9c27974faa
+
+	column Coluna
+		isHidden
+		lineageTag: 4ca11405-ad1a-4f13-a505-bfcbf1dff573
+		isNameInferred
+		sourceColumn: [Coluna]
+
+	partition Medidas = calculated
+		mode: import
+		source = ROW ( "Coluna", BLANK () )
+

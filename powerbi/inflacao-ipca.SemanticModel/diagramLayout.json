@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1039.2803626909504,
+            "y": 295.70002131297019
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "e760476f-f2ed-4031-b1f8-5957e34489ae",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 520.17896698043842,
+            "y": 157.14005696216486
+          },
+          "nodeIndex": "dim_calendario",
+          "nodeLineageTag": "7dfee024-7e46-4c81-adf2-c1205792874f",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 42.356100997760223
+          },
+          "nodeIndex": "dim_categoria",
+          "nodeLineageTag": "cc7d6220-0581-41ee-823b-3db80f33025f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 692.07115928541862,
+            "y": 617.4000426259405
+          },
+          "nodeIndex": "dim_local",
+          "nodeLineageTag": "095c9cc5-762a-40ab-81b9-574d1fc68ff0",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 805.28036269095014,
+            "y": 329.84240002438048
+          },
+          "nodeIndex": "fato_bcb",
+          "nodeLineageTag": "0f7da0b9-3a22-4b33-9e00-ac70d89d3420",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 374.28822916860918,
+            "y": -50
+          },
+          "nodeIndex": "fato_focus",
+          "nodeLineageTag": "12234817-951c-4c5d-9526-6cd76923fae0",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 230.26085235854214,
+            "y": 398.24444041277712
+          },
+          "nodeIndex": "fato_ipca",
+          "nodeLineageTag": "15c2d238-d1cc-4da1-868c-4633256b9aea",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

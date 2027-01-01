@@ -1,0 +1,4 @@
+/// Pasta com os Parquet (data\bi). Mude aqui se o projeto estiver em outro lugar.
+expression PastaDados = "C:\Users\kelvi\.2026-1\Portifolio\Plano de longo prazo\inflacao-ipca\data\bi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b6adab0b-aa6e-411e-9886-058d8f49b914
+

@@ -1,0 +1,33 @@
+/// Mediana do Focus na última pesquisa antes da divulgação do IPCA.
+table fato_focus
+	lineageTag: 12234817-951c-4c5d-9526-6cd76923fae0
+
+	column mes_referencia
+		dataType: dateTime
+		isHidden
+		lineageTag: 4d150c59-81c7-4f8b-abc5-4f2c3a3a8e30
+		summarizeBy: none
+		sourceColumn: mes_referencia
+
+	column data_pesquisa
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f60d3ffb-b36e-4ea6-9645-8b26847c3f37
+		summarizeBy: none
+		sourceColumn: data_pesquisa
+
+	column mediana
+		dataType: decimal
+		isHidden
+		lineageTag: d2f0d819-09f9-43e8-8970-5dfd3e006494
+		summarizeBy: none
+		sourceColumn: mediana
+
+	partition fato_focus = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\fato_focus.parquet"))
+				in
+				    Fonte
+

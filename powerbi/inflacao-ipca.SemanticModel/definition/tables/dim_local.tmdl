@@ -1,0 +1,49 @@
+/// Brasil e as 16 localidades pesquisadas.
+table dim_local
+	lineageTag: 095c9cc5-762a-40ab-81b9-574d1fc68ff0
+
+	column id_local
+		dataType: int64
+		isHidden
+		lineageTag: b084b530-4b8a-4612-b954-234c6ffb7020
+		summarizeBy: none
+		sourceColumn: id_local
+
+	column codigo_ibge
+		dataType: string
+		lineageTag: c08a6a38-c81f-4c3e-8d39-277437d2a9df
+		summarizeBy: none
+		sourceColumn: codigo_ibge
+
+	column nome
+		dataType: string
+		lineageTag: c6c7f581-8325-4226-9d69-d416c91c9969
+		summarizeBy: none
+		sourceColumn: nome
+
+	column uf
+		dataType: string
+		lineageTag: 356d3a8e-5730-4f20-b1a8-91e6824980b7
+		summarizeBy: none
+		sourceColumn: uf
+
+	column regiao
+		dataType: string
+		lineageTag: de1a416d-dc4c-4326-9026-1a55895f471b
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column tipo
+		dataType: string
+		lineageTag: baf5ca56-3421-46b1-a4fe-4257d3564295
+		summarizeBy: none
+		sourceColumn: tipo
+
+	partition dim_local = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\dim_local.parquet"))
+				in
+				    Fonte
+

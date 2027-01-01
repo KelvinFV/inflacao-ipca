@@ -1,0 +1,20 @@
+relationship fato_ipca_id_categoria
+	fromColumn: fato_ipca.id_categoria
+	toColumn: dim_categoria.id_categoria
+
+relationship fato_ipca_id_local
+	fromColumn: fato_ipca.id_local
+	toColumn: dim_local.id_local
+
+relationship fato_ipca_mes
+	fromColumn: fato_ipca.mes
+	toColumn: dim_calendario.Date
+
+relationship fato_bcb_mes
+	fromColumn: fato_bcb.mes
+	toColumn: dim_calendario.Date
+
+relationship fato_focus_mes_referencia
+	fromColumn: fato_focus.mes_referencia
+	toColumn: dim_calendario.Date
+

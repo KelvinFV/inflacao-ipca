@@ -1,0 +1,66 @@
+/// Calendário diário, do primeiro ano do IPCA ao último ano com dados do Banco Central.
+table dim_calendario
+	lineageTag: 7dfee024-7e46-4c81-adf2-c1205792874f
+	dataCategory: Time
+
+	column Date
+		isUnique
+		formatString: dd/mm/yyyy
+		lineageTag: 7d6523c1-b897-4818-9c23-6dd4e952852c
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Ano
+		lineageTag: c1a61fe9-2f0a-4cca-9e9c-6e080e40f484
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+	column 'Mês nº'
+		isHidden
+		lineageTag: 78df16e0-36d1-413a-83d9-f04a504e4835
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês nº]
+
+	column Mês
+		lineageTag: ef5d3bdc-aabe-4530-9b14-f0946b117b05
+		isNameInferred
+		sourceColumn: [Mês]
+		sortByColumn: 'Mês nº'
+
+	column 'Ano-mês nº'
+		isHidden
+		lineageTag: 31c9b784-eb0e-424e-8200-230269126add
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano-mês nº]
+
+	column Ano-mês
+		lineageTag: 8a99e646-6315-4f28-9059-1ac7a565d912
+		isNameInferred
+		sourceColumn: [Ano-mês]
+		sortByColumn: 'Ano-mês nº'
+
+	column 'Início do mês'
+		formatString: dd/mm/yyyy
+		lineageTag: c6d440f5-b25b-44d0-8221-340e6bdf15ac
+		isNameInferred
+		sourceColumn: [Início do mês]
+
+	partition dim_calendario = calculated
+		mode: import
+		source =
+				VAR Inicio = DATE ( YEAR ( MIN ( fato_ipca[mes] ) ), 1, 1 )
+				VAR Fim = DATE ( YEAR ( MAX ( fato_bcb[mes] ) ), 12, 31 )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( Inicio, Fim ),
+				        "Ano", YEAR ( [Date] ),
+				        "Mês nº", MONTH ( [Date] ),
+				        "Mês", FORMAT ( [Date], "mmm", "pt-BR" ),
+				        "Ano-mês nº", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				        "Ano-mês", FORMAT ( [Date], "mmm/yy", "pt-BR" ),
+				        "Início do mês", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 )
+				    )
+

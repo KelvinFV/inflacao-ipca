@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "inflacao-ipca"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1b042b9f-ffdf-49fe-a7a8-92108aea3563"
+  }
+}

@@ -1,0 +1,96 @@
+/// Categorias do IPCA com a hierarquia grupo, subgrupo, item e subitem.
+table dim_categoria
+	lineageTag: cc7d6220-0581-41ee-823b-3db80f33025f
+
+	column id_categoria
+		dataType: int64
+		isHidden
+		lineageTag: 32583836-0180-4de5-a72f-d0b10edfe55a
+		summarizeBy: none
+		sourceColumn: id_categoria
+
+	column codigo_ibge
+		dataType: string
+		lineageTag: 4e255dbb-d1c5-4869-9c77-9296416896da
+		summarizeBy: none
+		sourceColumn: codigo_ibge
+
+	column nome
+		dataType: string
+		isHidden
+		lineageTag: 16bda484-6d80-4fd7-bf25-26069a6dd4bc
+		summarizeBy: none
+		sourceColumn: nome
+
+	column nivel
+		dataType: string
+		lineageTag: de0612cd-ad7e-4535-8f50-e9e8e3c824a7
+		summarizeBy: none
+		sourceColumn: nivel
+
+	column grupo
+		dataType: string
+		lineageTag: 44d45d30-31b3-4d5a-909e-f3dae86028c8
+		summarizeBy: none
+		sourceColumn: grupo
+
+	column subgrupo
+		dataType: string
+		lineageTag: 737993fd-5729-40fc-82fb-0a764b7a049c
+		summarizeBy: none
+		sourceColumn: subgrupo
+
+	column item
+		dataType: string
+		lineageTag: 0472bfaa-ab59-47a2-a8a1-0a5fddc1c5eb
+		summarizeBy: none
+		sourceColumn: item
+
+	column subitem
+		dataType: string
+		lineageTag: be8c8a11-85e5-4eac-8666-b05df3299a78
+		summarizeBy: none
+		sourceColumn: subitem
+
+	/// Nome da categoria. Quando o nome se repete no mesmo nível (cerveja em casa e fora), traz o subgrupo entre parênteses. Use junto com um filtro de nivel.
+	column categoria =
+			VAR Repetidos =
+			    COUNTROWS (
+			        FILTER (
+			            dim_categoria,
+			            dim_categoria[nome] = EARLIER ( dim_categoria[nome] )
+			                && dim_categoria[nivel] = EARLIER ( dim_categoria[nivel] )
+			        )
+			    )
+			RETURN
+			    IF ( Repetidos > 1, dim_categoria[nome] & " (" & dim_categoria[subgrupo] & ")", dim_categoria[nome] )
+		dataType: string
+		lineageTag: 08b62f99-60fe-4b6f-b549-b07337e9b1c2
+
+	hierarchy 'Hierarquia do IPCA'
+		lineageTag: 3849177a-fed6-4ad5-b57d-e6b5687c51bf
+
+		level Grupo
+			lineageTag: 47075a5c-fba7-45e2-86d3-904e72c0bd69
+			column: grupo
+
+		level Subgrupo
+			lineageTag: ead4f9ee-eb80-4b8f-8db4-b362df88bf9b
+			column: subgrupo
+
+		level Item
+			lineageTag: 4ea9e5cc-0611-411d-89c1-0103d6261e1b
+			column: item
+
+		level Subitem
+			lineageTag: 2654c1dd-7256-4d0c-9b46-481a3fe594af
+			column: subitem
+
+	partition dim_categoria = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\dim_categoria.parquet"))
+				in
+				    Fonte
+
